@@ -59,7 +59,9 @@ const MessageList: React.FC = () => {
               isOwn ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800"
             }`}
           >
-            {message.type === "text" && <div>{message.content}</div>}
+            {message.type === "text" && <div className="">
+                <p className="text-wrap break-words">{message.content}</p>
+                </div>}
 
             {message.type === "image" && (
               <div>

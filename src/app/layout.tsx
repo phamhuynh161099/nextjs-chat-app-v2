@@ -1,5 +1,6 @@
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
+import { CallLotoProvider } from "@/contexts/CallLotoContext";
 import { ChatProvider } from "@/contexts/ChatContext";
 import { Toaster } from "react-hot-toast";
 
@@ -13,17 +14,19 @@ export default function RootLayout({
       <body>
         <AuthProvider>
           <ChatProvider>
-            {children}
-            <Toaster
-              position="top-right"
-              toastOptions={{
-                duration: 3000,
-                style: {
-                  background: "#363636",
-                  color: "#fff",
-                },
-              }}
-            />
+            <CallLotoProvider>
+              {children}
+              <Toaster
+                position="top-right"
+                toastOptions={{
+                  duration: 3000,
+                  style: {
+                    background: "#363636",
+                    color: "#fff",
+                  },
+                }}
+              />
+            </CallLotoProvider>
           </ChatProvider>
         </AuthProvider>
       </body>

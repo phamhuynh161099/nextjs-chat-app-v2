@@ -3,9 +3,15 @@ import React from "react";
 import { useChat } from "@/contexts/ChatContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { Hash, Users, LogOut, Settings } from "lucide-react";
+import { useCallLoto } from "@/contexts/CallLotoContext";
 
 const ChatSidebar: React.FC = () => {
   const { rooms, currentRoom, joinRoom, onlineUsers } = useChat();
+  const {
+    currentRoom: lotoCurrentRoom,
+    joinRoom: lotoJoinRoom,
+    onlineUsers: lotoOnlineUsers,
+  } = useCallLoto();
   const { user, logout } = useAuth();
 
   return (
@@ -46,7 +52,10 @@ const ChatSidebar: React.FC = () => {
             {rooms.map((room) => (
               <button
                 key={room.id}
-                onClick={() => joinRoom(room.id)}
+                onClick={() => {
+                  joinRoom(room.id);
+                  lotoJoinRoom(room.id);
+                }}
                 className={`w-full text-left px-3 py-2 rounded-md transition-colors ${
                   currentRoom?.id === room.id
                     ? "bg-blue-600 text-white"

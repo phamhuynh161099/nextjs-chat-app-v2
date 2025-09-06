@@ -7,7 +7,7 @@ class SocketService {
     //@ts-ignore
     connect(token: string): Socket {
         if (!this.socket) {
-            this.socket = io('http://localhost:8000', {
+            this.socket = io('http://localhost:8000/chat', {
                 auth: {
                     token,
                 },

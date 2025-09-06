@@ -6,6 +6,8 @@ import ChatSidebar from "@/components/ChatSidebar";
 import MessageList from "@/components/MessageList";
 import MessageInput from "@/components/MessageInput";
 import { Hash } from "lucide-react";
+import LotoInforCard from "@/components/loto/loto-infor-card";
+import LotoOperator from "@/components/loto/loto-operator";
 
 export default function Home() {
   const { user, loading } = useAuth();
@@ -27,7 +29,7 @@ export default function Home() {
     <div className="h-screen flex bg-gray-100">
       <ChatSidebar />
 
-      <div className="flex-1 flex flex-col">
+      <div className="flex-1 flex flex-col m-2 rounded-md">
         {/* Chat Header */}
         <div className="bg-white border-b border-gray-300 p-4">
           {currentRoom ? (
@@ -52,6 +54,22 @@ export default function Home() {
 
         {/* Message Input */}
         <MessageInput />
+      </div>
+
+      <div className="flex-1 flex flex-col m-2 rounded-md">
+        {/* Chat Header */}
+        <div className="bg-white border-b border-gray-300 p-4">
+          <div className="flex items-center">
+            <Hash className="h-5 w-5 text-gray-500 mr-2" />
+            <h1 className="text-black text-xl font-semibold">Loto Area</h1>
+          </div>
+        </div>
+
+        {/* Khung hiển thị số */}
+        <LotoInforCard />
+
+        {/* Thanh điều hướng */}
+        <LotoOperator />
       </div>
     </div>
   );
