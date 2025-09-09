@@ -9,6 +9,7 @@ import React, {
 import { useAuth } from "./AuthContext";
 import toast from "react-hot-toast";
 import { socketCallLotoService } from "@/lib/socket-call-loto";
+import { se } from "date-fns/locale";
 
 interface Message {
   id: number;
@@ -38,15 +39,25 @@ interface Room {
 }
 
 interface ChatContextType {
+  isCalling: boolean;
   currentRoom: string | null;
   messages: Message[];
   onlineUsers: Set<number>;
   typingUsers: Map<number, string>;
+  matchInfor: IMatchInfor;
   joinRoom: (roomId: string) => void;
   leaveRoom: (roomId: number) => void;
   sendMessage: (content: string, type?: string, fileData?: any) => void;
   setTyping: (isTyping: boolean) => void;
   callLoto: () => void;
+  newGame: () => void;
+}
+
+interface IMatchInfor {
+  //* mã id của của ván game
+  current_match: string;
+  history_number: number[];
+  current_number: number | null;
 }
 
 const CallLotoContext = createContext<ChatContextType | undefined>(undefined);
@@ -55,6 +66,8 @@ export const CallLotoProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
   const { user } = useAuth();
+  const [socketId, setSocketId] = useState<string | null>(null);
+
   const [currentRoom, setCurrentRoom] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [onlineUsers, setOnlineUsers] = useState<Set<number>>(new Set());
@@ -62,20 +75,42 @@ export const CallLotoProvider: React.FC<{ children: ReactNode }> = ({
     new Map()
   );
 
+  const [matchInfor, setMatchInfor] = useState<IMatchInfor>({
+    current_match: "",
+    history_number: [],
+    current_number: null,
+  });
+
+  const [isCalling, setIsCalling] = useState<boolean>(false);
+  const [force, setForce] = useState<boolean>(false);
+
   useEffect(() => {
     if (user) {
-      socketCallLotoService.connect(localStorage.getItem("token") as string);
+      if (localStorage.getItem("token")) {
+        let token = localStorage.getItem("token") || "";
+        socketCallLotoService.connect(token);
+      }
 
       const socket = socketCallLotoService.getSocket();
       if (socket) {
+        /**
+         * ✔
+         */
         socket.on("connected", (data: any) => {
-          console.log("Connected to chat:", data);
+          joinRoom();
+          console.log("ws::call-loto>>Connected to chat:", data);
         });
 
+        /**
+         * ✔
+         */
         socket.on("userOnline", (data: any) => {
           setOnlineUsers((prev) => new Set(prev).add(data.userId));
         });
 
+        /**
+         * ✔
+         */
         socket.on("userOffline", (data: any) => {
           setOnlineUsers((prev) => {
             const newSet = new Set(prev);
@@ -84,16 +119,30 @@ export const CallLotoProvider: React.FC<{ children: ReactNode }> = ({
           });
         });
 
+        /**
+         * Receive infor when join room success
+         * Fixed room: 'g_loto'
+         */
         socket.on("joinedRoom", (data: any) => {
-          console.log("Joined room:", data);
+          console.log("ws::call-loto>>Joined room:", data);
         });
 
-        socket.on("roomMessages", (data: any) => {
-          setMessages(data.messages.reverse());
+        socket.on("roomMatch", (data: any) => {
+          console.log("🙌current data", data.match);
+          setMatchInfor(data.match);
         });
 
-        socket.on("newMessage", (message: any) => {
-          setMessages((prev) => [...prev, message]);
+        socket.on("newNumber", (data: any) => {
+          console.log("🙌 EVT:New-Number current data", data.match);
+          setMatchInfor(data.match);
+          setIsCalling(false);
+        });
+
+        socket.on("createdNewGame", (data: any) => {
+          console.log("🙌 EVT:Created-New-Game current data", data.match);
+          setMatchInfor(data.match);
+
+          toast.success("New Game Start");
         });
 
         socket.on("userTyping", (data: any) => {
@@ -123,24 +172,32 @@ export const CallLotoProvider: React.FC<{ children: ReactNode }> = ({
           toast.error(data.error);
         });
 
+        socket.on("error", (data: any) => {
+          toast.error(data.error);
+          console.log("error", data.error);
+          setIsCalling(false);
+        });
+
         return () => {
           socket.off("connected");
           socket.off("userOnline");
           socket.off("userOffline");
           socket.off("joinedRoom");
           socket.off("roomMessages");
-          socket.off("newMessage");
+          socket.off("newNumber");
           socket.off("userTyping");
           socket.off("messageError");
+          socket.off("createdNewGame");
+          socket.off("error");
         };
       }
     }
-  }, [user]);
+  }, [user, force]);
 
   /**
    * Cố định 1 room <g_loto>
    */
-  const joinRoom = (roomId: string) => {
+  const joinRoom = (roomId: string = "g_loto") => {
     const socket = socketCallLotoService.getSocket();
     console.log("ws::loto >> Join Room", socket);
     if (socket) {
@@ -186,23 +243,37 @@ export const CallLotoProvider: React.FC<{ children: ReactNode }> = ({
   };
 
   const callLoto = () => {
+    setIsCalling(true);
     console.log("ws:loto:callLoto");
     const socket = socketCallLotoService.getSocket();
 
     socket.emit("callLoto", {
-      roomId: 1,
+      roomId: "g_loto",
+      matchId: matchInfor.current_match,
     });
-    if (socket && currentRoom) {
-      socket.emit("callLoto", {
-        roomId: currentRoom,
-      });
-    }
+
+    // setTimeout(() => {
+    //   setIsCalling(false);
+    // }, 5000);
+  };
+
+  /**
+   * Tao ván mới
+   */
+  const newGame = () => {
+    console.log("ws::call-loto>>New Game");
+    const socket = socketCallLotoService.getSocket();
+    socket.emit("newGame", {
+      roomId: "g_loto",
+    });
   };
 
   return (
     <CallLotoContext.Provider
       value={{
+        isCalling,
         currentRoom,
+        matchInfor,
         messages,
         onlineUsers,
         typingUsers,
@@ -211,6 +282,7 @@ export const CallLotoProvider: React.FC<{ children: ReactNode }> = ({
         sendMessage,
         setTyping,
         callLoto,
+        newGame,
       }}
     >
       {children}

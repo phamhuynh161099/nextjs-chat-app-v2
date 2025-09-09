@@ -70,6 +70,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
       if (socket) {
         socket.on("connected", (data: any) => {
           console.log("Connected to chat:", data);
+          joinRoom(currentRoom?.id || 1);
         });
 
         socket.on("userOnline", (data: any) => {

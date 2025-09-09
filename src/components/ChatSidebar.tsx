@@ -54,7 +54,7 @@ const ChatSidebar: React.FC = () => {
                 key={room.id}
                 onClick={() => {
                   joinRoom(room.id);
-                  lotoJoinRoom(room.id);
+                  lotoJoinRoom("g_loto");
                 }}
                 className={`w-full text-left px-3 py-2 rounded-md transition-colors ${
                   currentRoom?.id === room.id
