@@ -9,10 +9,36 @@ const MessageList: React.FC = () => {
   const { messages, typingUsers } = useChat();
   const { user } = useAuth();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const mesageListRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      if (!mesageListRef.current) {
+        return;
+      }
+
+      const { scrollTop, scrollHeight, clientHeight } = mesageListRef.current;
+
+      if (scrollTop === 200) {
+        console.log("Nên gọi api");
+      }
+
+      if (Math.round(scrollTop + clientHeight) >= scrollHeight) {
+      }
+    };
+    const divElement = mesageListRef.current;
+    if (divElement) {
+      divElement.addEventListener("scroll", handleScroll);
+    }
+
+    return () => {
+      divElement?.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   useEffect(() => {
     scrollToBottom();
@@ -59,9 +85,11 @@ const MessageList: React.FC = () => {
               isOwn ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-800"
             }`}
           >
-            {message.type === "text" && <div className="">
+            {message.type === "text" && (
+              <div className="">
                 <p className="text-wrap break-words">{message.content}</p>
-                </div>}
+              </div>
+            )}
 
             {message.type === "image" && (
               <div>
@@ -107,7 +135,7 @@ const MessageList: React.FC = () => {
   };
 
   return (
-    <div className="flex-1 overflow-y-auto p-4 bg-gray-50">
+    <div ref={mesageListRef} className="flex-1 overflow-y-auto p-4 bg-gray-50">
       {messages.length === 0 ? (
         <div className="flex items-center justify-center h-full text-gray-500">
           Chưa có tin nhắn nào. Hãy bắt đầu cuộc trò chuyện!

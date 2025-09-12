@@ -127,7 +127,7 @@ export const ChatProvider: React.FC<{ children: ReactNode }> = ({
         // Load rooms (you might want to fetch this from an API)
         setRooms([
           {
-            id: 1,
+            id: 1, 
             name: "General",
             description: "General discussion",
             type: "public",
